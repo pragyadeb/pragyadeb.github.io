@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <title>Pragya Deb — Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,400..700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background-color: #09090d;
+      color-scheme: dark;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      width: 100%;
+      overflow-x: hidden;
+      background-color: #09090d;
+      color: #f4f4f8;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .scroll-track {
+      height: 920vh;
+      pointer-events: none;
+    }
+
+    canvas {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      width: 100vw;
+      height: 100vh;
+      width: 100dvw;
+      height: 100dvh;
+      pointer-events: none;
+    }
+
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding:
+        max(1.25rem, env(safe-area-inset-top))
+        max(clamp(1.25rem, 4vw, 3rem), env(safe-area-inset-right))
+        0.75rem
+        max(clamp(1.25rem, 4vw, 3rem), env(safe-area-inset-left));
+      background: linear-gradient(to bottom, rgba(9, 9, 13, 0.78), rgba(9, 9, 13, 0));
+      font-size: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(244, 244, 248, 0.76);
+    }
+
+    .site-header a {
+      color: rgba(244, 244, 248, 0.88);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(244, 244, 248, 0.28);
+      padding-bottom: 2px;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .site-header a:hover {
+      color: #ffffff;
+      border-bottom-color: #ffffff;
+    }
+
+    .site-header a:focus-visible,
+    .project-card:focus-visible,
+    .panel-close:focus-visible,
+    .contact-email:focus-visible,
+    .contact-link:focus-visible {
+      outline: 2px solid var(--accent, #7dd3fc);
+      outline-offset: 4px;
+    }
+
+    .hero-copy {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: clamp(0.35rem, 1vw, 0.65rem);
+      padding:
+        0.5rem
+        max(clamp(1.25rem, 4vw, 3rem), env(safe-area-inset-right))
+        max(clamp(1rem, 3.5vh, 2.25rem), env(safe-area-inset-bottom))
+        max(clamp(1.25rem, 4vw, 3rem), env(safe-area-inset-left));
+      will-change: opacity, transform;
+    }
+
+    .intro {
+      max-width: 56ch;
+      font-size: clamp(0.875rem, 0.8rem + 0.35vw, 1.05rem);
+      line-height: 1.45;
+      color: rgba(244, 244, 248, 0.74);
+    }
+
+    .hero-name {
+      font-family: "Bodoni Moda", Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-weight: 500;
+      font-size: clamp(2.85rem, 1.2rem + 7vw, 7.1rem);
+      line-height: 0.94;
+      letter-spacing: -0.02em;
+      color: #f4f4f8;
+    }
+
+    /* Project cards stage */
+    .projects-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .project-card {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: min(86vw, 440px);
+      padding: clamp(1.5rem, 4vw, 2.25rem);
+      border: 1px solid color-mix(in srgb, var(--accent, #22d3ee) 45%, rgba(255, 255, 255, 0.14));
+      border-radius: 14px;
+      background:
+        radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--accent, #22d3ee) 18%, transparent), transparent 60%),
+        rgba(12, 12, 18, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #f4f4f8;
+      text-align: left;
+      font: inherit;
+      cursor: pointer;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translate3d(-50%, -50%, 0) scale(0.35);
+      transform-origin: center center;
+      will-change: transform, opacity;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .project-card:hover {
+      border-color: var(--accent, #22d3ee);
+      box-shadow: 0 0 36px color-mix(in srgb, var(--accent, #22d3ee) 24%, transparent);
+    }
+
+    .card-kicker {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      margin-bottom: 0.85rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent, #22d3ee);
+    }
+
+    .card-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background-color: var(--accent, #22d3ee);
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      display: block;
+      margin-bottom: 0.65rem;
+      font-family: "Bodoni Moda", Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-weight: 500;
+      font-size: clamp(1.85rem, 1.35rem + 1.8vw, 2.5rem);
+      line-height: 1.05;
+      color: #f8f8fc;
+    }
+
+    .card-desc {
+      display: block;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: rgba(244, 244, 248, 0.74);
+    }
+
+    .card-cta {
+      display: inline-block;
+      margin-top: 1.2rem;
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent, #22d3ee);
+    }
+
+    /* Compact "More projects" grid after the flying cards */
+    .more-projects {
+      position: relative;
+      z-index: 3;
+      padding:
+        clamp(4.5rem, 10vh, 7rem)
+        max(clamp(1.25rem, 4vw, 3rem), env(safe-area-inset-right))
+        clamp(3rem, 6vh, 4.5rem)
+        max(clamp(1.25rem, 4vw, 3rem), env(safe-area-inset-left));
+      background: linear-gradient(to bottom, rgba(9, 9, 13, 0), rgba(9, 9, 13, 0.88) 20%, rgba(9, 9, 13, 0.94));
+    }
+
+    .more-projects-inner {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      display: block;
+      margin-bottom: 1.25rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(244, 244, 248, 0.62);
+    }
+
+    .more-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .more-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      padding: 1.15rem 1.2rem;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      background: rgba(14, 14, 21, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .more-title {
+      font-size: 1rem;
+      font-weight: 500;
+      line-height: 1.3;
+      color: #f4f4f8;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      list-style: none;
+    }
+
+    .tag-item {
+      padding: 0.22rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--accent, #94a3b8) 38%, rgba(255, 255, 255, 0.14));
+      background: color-mix(in srgb, var(--accent, #94a3b8) 12%, transparent);
+      font-size: 0.74rem;
+      line-height: 1.25;
+      color: rgba(244, 244, 248, 0.88);
+    }
+
+    /* Contact section after More projects */
+    .contact-section {
+      position: relative;
+      z-index: 3;
+      min-height: 68vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding:
+        clamp(3.5rem, 8vh, 5.5rem)
+        max(clamp(1.25rem, 4vw, 3rem), env(safe-area-inset-right))
+        max(clamp(3.5rem, 8vh, 5.5rem), env(safe-area-inset-bottom))
+        max(clamp(1.25rem, 4vw, 3rem), env(safe-area-inset-left));
+      background: rgba(9, 9, 13, 0.94);
+    }
+
+    .contact-inner {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1.15rem;
+    }
+
+    .contact-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(244, 244, 248, 0.62);
+    }
+
+    .contact-heading {
+      font-family: "Bodoni Moda", Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-weight: 500;
+      font-size: clamp(2.4rem, 1.3rem + 4.5vw, 4.75rem);
+      line-height: 0.98;
+      color: #f4f4f8;
+    }
+
+    .contact-email {
+      font-size: clamp(1rem, 0.9rem + 0.5vw, 1.35rem);
+      color: #f4f4f8;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(244, 244, 248, 0.38);
+      padding-bottom: 3px;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .contact-email:hover {
+      color: #22d3ee;
+      border-bottom-color: #22d3ee;
+    }
+
+    .contact-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      margin-top: 0.35rem;
+    }
+
+    .contact-link {
+      font-size: 0.85rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(244, 244, 248, 0.82);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(244, 244, 248, 0.28);
+      padding-bottom: 2px;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .contact-link:hover {
+      color: #ffffff;
+      border-bottom-color: #ffffff;
+    }
+
+    /* Project detail side panel */
+    .panel-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9;
+      background: rgba(5, 5, 9, 0.6);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .panel-backdrop.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .side-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 10;
+      width: min(440px, 100vw);
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      padding:
+        max(1.75rem, env(safe-area-inset-top))
+        max(clamp(1.5rem, 4vw, 2.25rem), env(safe-area-inset-right))
+        max(2rem, env(safe-area-inset-bottom))
+        max(clamp(1.5rem, 4vw, 2.25rem), env(safe-area-inset-left));
+      background:
+        radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--accent, #22d3ee) 16%, transparent), transparent 52%),
+        #0c0c13;
+      border-left: 1px solid color-mix(in srgb, var(--accent, #22d3ee) 40%, rgba(255, 255, 255, 0.12));
+      color: #f4f4f8;
+      overflow-y: auto;
+      transform: translate3d(100%, 0, 0);
+      visibility: hidden;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.3s ease;
+    }
+
+    .side-panel.is-open {
+      transform: translate3d(0, 0, 0);
+      visibility: visible;
+    }
+
+    .panel-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .panel-kicker {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent, #22d3ee);
+    }
+
+    .panel-close {
+      appearance: none;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 6px;
+      color: #f4f4f8;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .panel-close:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: var(--accent, #22d3ee);
+    }
+
+    .panel-title {
+      font-family: "Bodoni Moda", Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-weight: 500;
+      font-size: clamp(2.1rem, 1.5rem + 2vw, 3rem);
+      line-height: 1.02;
+      color: #f8f8fc;
+    }
+
+    .panel-desc {
+      font-size: 1rem;
+      line-height: 1.65;
+      color: rgba(244, 244, 248, 0.78);
+    }
+
+    .panel-tools-label {
+      margin-top: 0.5rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(244, 244, 248, 0.58);
+    }
+
+    /* Reduced motion: clean simple list instead of zoom/scatter choreography */
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .scroll-track {
+        display: none;
+      }
+
+      .hero-copy {
+        position: relative;
+        min-height: 100vh;
+        min-height: 100dvh;
+        justify-content: flex-end;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+        pointer-events: auto !important;
+      }
+
+      .projects-stage {
+        position: relative;
+        inset: auto;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        width: 100%;
+        max-width: 960px;
+        margin: 0 auto;
+        padding:
+          3rem
+          max(clamp(1.25rem, 4vw, 3rem), env(safe-area-inset-right))
+          2rem
+          max(clamp(1.25rem, 4vw, 3rem), env(safe-area-inset-left));
+        pointer-events: auto;
+      }
+
+      .project-card {
+        position: relative;
+        top: auto;
+        left: auto;
+        width: 100%;
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: auto !important;
+        transform: none !important;
+        transition: none;
+      }
+
+      .contact-section {
+        min-height: 60vh;
+      }
+
+      .panel-backdrop,
+      .side-panel {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="canvas" role="img" aria-label="PD"></canvas>
+
+  <header class="site-header">
+    <span>Portfolio</span>
+    <a href="#contact">Contact</a>
+  </header>
+
+  <main>
+    <section class="hero-copy">
+      <p class="intro">B.Tech CSE student at Bennett University, building AI projects. Scroll to fly through the work.</p>
+      <h1 class="hero-name">Pragya Deb</h1>
+    </section>
+
+    <div class="scroll-track" aria-hidden="true"></div>
+
+    <section class="projects-stage" id="projectsStage" aria-label="Selected projects"></section>
+
+    <section class="more-projects" id="more-projects" aria-labelledby="moreProjectsHeading">
+      <div class="more-projects-inner">
+        <h2 class="section-label" id="moreProjectsHeading">More projects</h2>
+        <div class="more-grid" id="moreGrid"></div>
+      </div>
+    </section>
+
+    <section class="contact-section" id="contact" aria-labelledby="contact-heading">
+      <div class="contact-inner">
+        <span class="contact-label">Contact</span>
+        <h2 class="contact-heading" id="contact-heading">Get in touch</h2>
+        <a class="contact-email" href="mailto:pragya.45a@gmail.com">pragya.45a@gmail.com</a>
+        <div class="contact-links">
+          <a class="contact-link" href="https://github.com/pragyadeb" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a class="contact-link" href="https://www.linkedin.com/in/pragya-deb-51847a28a/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="panel-backdrop" id="panelBackdrop"></div>
+  <aside
+    class="side-panel"
+    id="sidePanel"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="panelTitle"
+    aria-describedby="panelDesc"
+    aria-hidden="true"
+  >
+    <div class="panel-top">
+      <span class="panel-kicker"><span class="card-dot" aria-hidden="true"></span><span>Project</span></span>
+      <button type="button" class="panel-close" id="panelClose">Close</button>
+    </div>
+    <h2 class="panel-title" id="panelTitle"></h2>
+    <p class="panel-desc" id="panelDesc"></p>
+    <span class="panel-tools-label">Tools</span>
+    <ul class="tag-list" id="panelTools"></ul>
+  </aside>
+
+  <script>
+    (() => {
+      const PROJECTS = [
+        {
+          title: 'Polymer AI Assistant',
+          color: '#22d3ee',
+          description: 'Customer support chatbot backend with product and pricing queries, LSTM price forecasting, freight estimates, document search and human handoff.',
+          tools: ['Python', 'FastAPI', 'RAG', 'ChromaDB', 'LSTM', 'SQLite']
+        },
+        {
+          title: 'Tender document Q&A',
+          color: '#60a5fa',
+          description: 'Answers questions from PDF tender documents using OCR and a local LLM.',
+          tools: ['Python', 'PaddleOCR', 'ChromaDB', 'BGE embeddings']
+        },
+        {
+          title: 'Livestock route optimization',
+          color: '#34d399',
+          description: 'Assigns vehicles and orders farm pickups and deliveries under capacity and time limits.',
+          tools: ['Vehicle routing']
+        },
+        {
+          title: 'Livestock price optimization',
+          color: '#f472b6',
+          description: 'Prototype that predicts market rates and checks procurement prices, trained on synthetic data.',
+          tools: ['Python', 'CatBoost', 'FastAPI']
+        },
+        {
+          title: 'Livestock fraud detection',
+          color: '#a78bfa',
+          description: 'Rule-based checks that flag suspicious transactions and keep an audit trail.',
+          tools: ['Python', 'FastAPI']
+        }
+      ];
+
+      const MORE_PROJECTS = [
+        {
+          title: 'Website crawler chatbot',
+          tools: ['Scrapy', 'RAG']
+        },
+        {
+          title: 'Food demand forecasting',
+          tools: ['GRU', 'RMSLE']
+        },
+        {
+          title: "Alzheimer's image classification",
+          tools: ['CNN', 'image augmentation']
+        },
+        {
+          title: 'Short-term wind forecasting',
+          tools: ['LSTM', 'TensorFlow', 'physics-informed']
+        }
+      ];
+
+      const TEXT = 'PD';
+      const BACKGROUND = '#09090d';
+      const FONT_STACK = 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+      const ALPHA_THRESHOLD = 64;
+
+      const canvas = document.getElementById('canvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+      const headerEl = document.querySelector('.site-header');
+      const heroCopyEl = document.querySelector('.hero-copy');
+      const scrollTrackEl = document.querySelector('.scroll-track');
+      const projectsStageEl = document.getElementById('projectsStage');
+      const moreGridEl = document.getElementById('moreGrid');
+      const panelBackdropEl = document.getElementById('panelBackdrop');
+      const sidePanelEl = document.getElementById('sidePanel');
+      const panelCloseEl = document.getElementById('panelClose');
+      const panelTitleEl = document.getElementById('panelTitle');
+      const panelDescEl = document.getElementById('panelDesc');
+      const panelToolsEl = document.getElementById('panelTools');
+
+      // Offscreen canvas used to render hidden text and sample its pixels
+      const maskCanvas = document.createElement('canvas');
+      const maskCtx = maskCanvas.getContext('2d', { willReadFrequently: true });
+
+      const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let prefersReducedMotion = motionQuery.matches;
+
+      let particles = [];
+      let cardElements = [];
+      let viewWidth = 0;
+      let viewHeight = 0;
+      let dpr = 1;
+      let safeTop = 0;
+      let safeBottom = 0;
+      let safeLeft = 0;
+      let safeRight = 0;
+
+      let targetProgress = 0;
+      let currentProgress = 0;
+      let rafId = 0;
+      let lastFrameTime = 0;
+      let dprQuery = null;
+      let lastFocusedTrigger = null;
+
+      function clamp(value, min, max) {
+        return Math.min(max, Math.max(min, value));
+      }
+
+      function smoothstep(edge0, edge1, x) {
+        const t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
+        return t * t * (3 - 2 * t);
+      }
+
+      // Deterministic hash in [0, 1) so resizing never causes random flicker
+      function cellHash(a, b) {
+        const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453123;
+        return n - Math.floor(n);
+      }
+
+      function renderTags(container, tools) {
+        const fragment = document.createDocumentFragment();
+        tools.forEach((tool) => {
+          const item = document.createElement('li');
+          item.className = 'tag-item';
+          item.textContent = tool;
+          fragment.appendChild(item);
+        });
+        container.replaceChildren(fragment);
+      }
+
+      function openProjectPanel(project, triggerEl) {
+        lastFocusedTrigger = triggerEl || document.activeElement;
+        sidePanelEl.style.setProperty('--accent', project.color);
+        panelTitleEl.textContent = project.title;
+        panelDescEl.textContent = project.description;
+        renderTags(panelToolsEl, project.tools);
+
+        sidePanelEl.classList.add('is-open');
+        panelBackdropEl.classList.add('is-open');
+        sidePanelEl.setAttribute('aria-hidden', 'false');
+        panelCloseEl.focus();
+      }
+
+      function closeProjectPanel() {
+        if (!sidePanelEl.classList.contains('is-open')) return;
+
+        sidePanelEl.classList.remove('is-open');
+        panelBackdropEl.classList.remove('is-open');
+        sidePanelEl.setAttribute('aria-hidden', 'true');
+
+        if (lastFocusedTrigger && lastFocusedTrigger.isConnected) {
+          lastFocusedTrigger.focus({ preventScroll: true });
+        }
+        lastFocusedTrigger = null;
+      }
+
+      function buildProjectCards() {
+        const fragment = document.createDocumentFragment();
+        cardElements = PROJECTS.map((project) => {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'project-card';
+          card.style.setProperty('--accent', project.color);
+
+          const kicker = document.createElement('span');
+          kicker.className = 'card-kicker';
+          const dot = document.createElement('span');
+          dot.className = 'card-dot';
+          dot.setAttribute('aria-hidden', 'true');
+          const label = document.createElement('span');
+          label.textContent = 'Project';
+          kicker.append(dot, label);
+
+          const title = document.createElement('span');
+          title.className = 'card-title';
+          title.textContent = project.title;
+
+          const desc = document.createElement('span');
+          desc.className = 'card-desc';
+          desc.textContent = project.description;
+
+          const cta = document.createElement('span');
+          cta.className = 'card-cta';
+          cta.textContent = 'View details';
+
+          card.append(kicker, title, desc, cta);
+          card.addEventListener('click', () => openProjectPanel(project, card));
+
+          fragment.appendChild(card);
+          return card;
+        });
+
+        projectsStageEl.replaceChildren(fragment);
+      }
+
+      function buildMoreProjectsGrid() {
+        if (!moreGridEl) return;
+        const fragment = document.createDocumentFragment();
+        MORE_PROJECTS.forEach((project) => {
+          const card = document.createElement('article');
+          card.className = 'more-card';
+
+          const title = document.createElement('h3');
+          title.className = 'more-title';
+          title.textContent = project.title;
+
+          const tags = document.createElement('ul');
+          tags.className = 'tag-list';
+          renderTags(tags, project.tools);
+
+          card.append(title, tags);
+          fragment.appendChild(card);
+        });
+        moreGridEl.replaceChildren(fragment);
+      }
+
+      panelCloseEl.addEventListener('click', closeProjectPanel);
+      panelBackdropEl.addEventListener('click', closeProjectPanel);
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          closeProjectPanel();
+        }
+      });
+
+      function getScrollProgress() {
+        if (prefersReducedMotion || !scrollTrackEl) {
+          const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          return clamp((window.scrollY || window.pageYOffset || 0) / maxScroll, 0, 1);
+        }
+        // Map the flying stage cleanly to the scroll track so cards finish before "More projects" enters
+        const trackRange = Math.max(1, scrollTrackEl.offsetHeight - window.innerHeight * 0.12);
+        return clamp((window.scrollY || window.pageYOffset || 0) / trackRange, 0, 1);
+      }
+
+      function computeFontSize(safeWidth, safeHeight) {
+        const probeSize = 100;
+        maskCtx.font = `900 ${probeSize}px ${FONT_STACK}`;
+        maskCtx.textAlign = 'center';
+        const metrics = maskCtx.measureText(TEXT);
+
+        const measuredWidth = Math.max(
+          metrics.width,
+          (metrics.actualBoundingBoxLeft ?? 0) + (metrics.actualBoundingBoxRight ?? 0),
+          1
+        );
+        const measuredHeight =
+          metrics.actualBoundingBoxAscent && metrics.actualBoundingBoxDescent
+            ? metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent
+            : probeSize * 0.72;
+
+        const maxWidth = safeWidth * 0.88;
+        const maxHeight = safeHeight * 0.84;
+
+        return Math.max(
+          20,
+          Math.min(probeSize * (maxWidth / measuredWidth), probeSize * (maxHeight / measuredHeight))
+        );
+      }
+
+      function buildParticles() {
+        const rect = canvas.getBoundingClientRect();
+        const width = Math.floor(rect.width);
+        const height = Math.floor(rect.height);
+
+        if (width <= 0 || height <= 0) {
+          particles = [];
+          return;
+        }
+
+        viewWidth = width;
+        viewHeight = height;
+        // Cap DPR at 2 to keep mobile frame rates smooth without sacrificing sharpness
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Compute safe band strictly between the top header and bottom text block (used at scroll top)
+        const padX = Math.max(16, Math.round(width * 0.05));
+        const padY = Math.max(14, Math.round(height * 0.03));
+        const headerBottom = headerEl ? headerEl.getBoundingClientRect().bottom : 0;
+        let copyTop = heroCopyEl ? heroCopyEl.getBoundingClientRect().top : height;
+        if (prefersReducedMotion && heroCopyEl) {
+          const introEl = heroCopyEl.querySelector('.intro');
+          const nameEl = heroCopyEl.querySelector('.hero-name');
+          const textHeight = (introEl ? introEl.offsetHeight : 0) + (nameEl ? nameEl.offsetHeight : 0) + 56;
+          copyTop = Math.max(headerBottom + 120, height - textHeight);
+        }
+
+        safeLeft = padX;
+        safeRight = width - padX;
+        safeTop = Math.ceil(headerBottom + padY);
+        safeBottom = Math.floor(copyTop - padY);
+
+        const safeWidth = safeRight - safeLeft;
+        const safeHeight = safeBottom - safeTop;
+
+        if (safeWidth <= 16 || safeHeight <= 16) {
+          particles = [];
+          return;
+        }
+
+        const centerY = (safeTop + safeBottom) / 2;
+
+        // Render hidden "PD" text in CSS pixel space for sampling
+        maskCanvas.width = width;
+        maskCanvas.height = height;
+        maskCtx.clearRect(0, 0, width, height);
+
+        const fontSize = computeFontSize(safeWidth, safeHeight);
+        maskCtx.font = `900 ${fontSize}px ${FONT_STACK}`;
+        maskCtx.fillStyle = '#ffffff';
+        maskCtx.textAlign = 'center';
+
+        const metrics = maskCtx.measureText(TEXT);
+        const hasBox =
+          typeof metrics.actualBoundingBoxAscent === 'number' &&
+          typeof metrics.actualBoundingBoxDescent === 'number' &&
+          metrics.actualBoundingBoxAscent > 0;
+
+        let drawX = width / 2;
+        if (
+          typeof metrics.actualBoundingBoxLeft === 'number' &&
+          typeof metrics.actualBoundingBoxRight === 'number'
+        ) {
+          drawX += (metrics.actualBoundingBoxLeft - metrics.actualBoundingBoxRight) / 2;
+        }
+
+        let drawY;
+        let textTop;
+        let textBottom;
+
+        if (hasBox) {
+          maskCtx.textBaseline = 'alphabetic';
+          drawY = centerY + (metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2;
+          textTop = drawY - metrics.actualBoundingBoxAscent;
+          textBottom = drawY + metrics.actualBoundingBoxDescent;
+        } else {
+          maskCtx.textBaseline = 'middle';
+          drawY = centerY;
+          textTop = drawY - fontSize * 0.36;
+          textBottom = drawY + fontSize * 0.36;
+        }
+
+        const textLeft = drawX - (metrics.actualBoundingBoxLeft ?? metrics.width / 2);
+        const textRight = drawX + (metrics.actualBoundingBoxRight ?? metrics.width / 2);
+
+        maskCtx.fillText(TEXT, drawX, drawY);
+
+        const pixels = maskCtx.getImageData(0, 0, width, height).data;
+
+        const step = clamp(Math.round(fontSize / 48), 5, 14);
+        const gap = clamp(Math.round(step * 0.24), 1, 3);
+        const squareSize = Math.max(2, step - gap);
+
+        const cols = Math.floor(safeWidth / step);
+        const rows = Math.floor(safeHeight / step);
+        const originX = safeLeft + (safeWidth - cols * step) / 2;
+        const originY = safeTop + (safeHeight - rows * step) / 2;
+
+        const spanX = Math.max(textRight - textLeft, 1);
+        const spanY = Math.max(textBottom - textTop, 1);
+
+        const offset = (step - squareSize) / 2;
+        const snap = (value) => Math.round(value * dpr) / dpr;
+        const drawSize = Math.max(1 / dpr, snap(squareSize));
+
+        const nextParticles = [];
+
+        for (let row = 0; row < rows; row++) {
+          const cellY = originY + row * step;
+          const squareY = snap(cellY + offset);
+          if (squareY < safeTop || squareY + drawSize > safeBottom) continue;
+
+          const sy = clamp(Math.floor(cellY + step / 2), 0, height - 1);
+
+          for (let col = 0; col < cols; col++) {
+            const cellX = originX + col * step;
+            const squareX = snap(cellX + offset);
+            if (squareX < safeLeft || squareX + drawSize > safeRight) continue;
+
+            const sx = clamp(Math.floor(cellX + step / 2), 0, width - 1);
+
+            const alphaByte = pixels[(sy * width + sx) * 4 + 3];
+            if (alphaByte < ALPHA_THRESHOLD) continue;
+
+            const u = clamp((sx - textLeft) / spanX, 0, 1);
+            const v = clamp((sy - textTop) / spanY, 0, 1);
+            const jitter = cellHash(col, row);
+
+            const hue = 190 + u * 150 + v * 20 + (jitter - 0.5) * 14;
+            const saturation = 84 + jitter * 12;
+            const lightness = 55 + (1 - v) * 8 + (jitter - 0.5) * 10;
+            const alpha = 0.35 + 0.65 * (alphaByte / 255);
+
+            // Random 3D starfield coordinates anchored per particle (seeded deterministically)
+            const rAngle = cellHash(col + 17.3, row + 9.1) * Math.PI * 2;
+            const rRadius = 0.14 + Math.sqrt(cellHash(col + 41.7, row + 23.9)) * 0.95;
+            const starX = Math.cos(rAngle) * rRadius * width;
+            const starY = Math.sin(rAngle) * rRadius * height;
+            const z0 = 0.08 + cellHash(col + 73.1, row + 51.4) * 0.92;
+            const speed = 0.72 + cellHash(col + 109.5, row + 88.2) * 0.78;
+
+            nextParticles.push({
+              homeX: squareX,
+              homeY: squareY,
+              size: drawSize,
+              color: `hsl(${hue.toFixed(1)}, ${saturation.toFixed(1)}%, ${lightness.toFixed(1)}%)`,
+              alpha,
+              starX,
+              starY,
+              z0,
+              speed
+            });
+          }
+        }
+
+        particles = nextParticles;
+      }
+
+      function updateHeroCopy(progress) {
+        if (!heroCopyEl) return;
+
+        if (prefersReducedMotion) {
+          heroCopyEl.style.opacity = '';
+          heroCopyEl.style.pointerEvents = '';
+          heroCopyEl.style.visibility = '';
+          heroCopyEl.style.transform = '';
+          return;
+        }
+
+        const opacity = 1 - smoothstep(0.0, 0.12, progress);
+        heroCopyEl.style.opacity = opacity.toFixed(3);
+        heroCopyEl.style.pointerEvents = opacity > 0.05 ? 'auto' : 'none';
+        heroCopyEl.style.visibility = opacity > 0.005 ? 'visible' : 'hidden';
+
+        const shift = (1 - opacity) * 20;
+        heroCopyEl.style.transform = shift > 0.05 ? `translate3d(0, ${shift.toFixed(2)}px, 0)` : '';
+      }
+
+      function updateProjectCards(progress) {
+        const count = cardElements.length;
+        if (count === 0) return;
+
+        if (prefersReducedMotion) {
+          for (let i = 0; i < count; i++) {
+            const card = cardElements[i];
+            card.style.opacity = '';
+            card.style.visibility = '';
+            card.style.pointerEvents = '';
+            card.style.transform = '';
+            card.tabIndex = 0;
+            card.removeAttribute('aria-hidden');
+          }
+          return;
+        }
+
+        const start = 0.12;
+        const stride = 0.16;
+        const duration = 0.2;
+
+        let activeIndex = -1;
+        let bestOpacity = 0.35;
+
+        const states = cardElements.map((_, i) => {
+          const segStart = start + i * stride;
+          const u = (progress - segStart) / duration;
+          if (u <= 0 || u >= 1 || progress > 0.965) {
+            return { opacity: 0, scale: 0.35, zIndex: 1 };
+          }
+
+          const fadeIn = smoothstep(0.0, 0.28, u);
+          const fadeOut = 1 - smoothstep(0.68, 1.0, u);
+          const opacity = fadeIn * fadeOut;
+          // Grow smoothly from the centre toward the viewer as the user scrolls
+          const scale = 0.32 + u * 1.1;
+
+          if (opacity > bestOpacity) {
+            bestOpacity = opacity;
+            activeIndex = i;
+          }
+
+          return { opacity, scale, zIndex: Math.round(opacity * 10) };
+        });
+
+        for (let i = 0; i < count; i++) {
+          const card = cardElements[i];
+          const state = states[i];
+
+          if (state.opacity <= 0.005) {
+            card.style.opacity = '0';
+            card.style.visibility = 'hidden';
+            card.style.pointerEvents = 'none';
+            card.style.zIndex = '0';
+            card.tabIndex = -1;
+            card.setAttribute('aria-hidden', 'true');
+            continue;
+          }
+
+          const isActive = i === activeIndex;
+          card.style.opacity = state.opacity.toFixed(3);
+          card.style.visibility = 'visible';
+          card.style.pointerEvents = isActive ? 'auto' : 'none';
+          card.style.zIndex = String(isActive ? 20 : state.zIndex);
+          card.style.transform = `translate3d(-50%, -50%, 0) scale(${state.scale.toFixed(4)})`;
+          card.tabIndex = isActive ? 0 : -1;
+          card.setAttribute('aria-hidden', isActive ? 'false' : 'true');
+        }
+      }
+
+      function drawFrame(progress) {
+        if (viewWidth <= 0 || viewHeight <= 0) return;
+
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = BACKGROUND;
+        ctx.fillRect(0, 0, viewWidth, viewHeight);
+
+        updateHeroCopy(progress);
+        updateProjectCards(progress);
+
+        const count = particles.length;
+        if (count === 0) return;
+
+        // With reduced motion enabled, keep "PD" calm and stationary (gentle opacity fade only)
+        if (prefersReducedMotion) {
+          const dimFactor = 1 - smoothstep(0.0, 0.25, progress) * 0.84;
+          for (let i = 0; i < count; i++) {
+            const p = particles[i];
+            ctx.globalAlpha = p.alpha * dimFactor;
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.homeX, p.homeY, p.size, p.size);
+          }
+          ctx.globalAlpha = 1;
+          return;
+        }
+
+        const cx = viewWidth / 2;
+        const cy = viewHeight / 2;
+        const isAtTop = progress < 0.001;
+        const scatter = smoothstep(0.0, 0.2, progress);
+        const travelBase = progress * 4.4;
+        const fov = 0.38;
+
+        for (let i = 0; i < count; i++) {
+          const p = particles[i];
+
+          if (isAtTop) {
+            ctx.globalAlpha = p.alpha;
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.homeX, p.homeY, p.size, p.size);
+            continue;
+          }
+
+          // Wrap depth into (0, 1] so stars continuously fly toward the viewer as you scroll
+          let z = (p.z0 - travelBase * p.speed) % 1;
+          if (z <= 0) z += 1;
+
+          const scale = fov / Math.max(z, 0.045);
+          const projX = cx + p.starX * scale;
+          const projY = cy + p.starY * scale;
+
+          const starSize = clamp(p.size * (0.45 + scale * 0.85), 1.5, p.size * 4.8);
+          const depthFade = Math.min(1, (1 - z) * 4.5) * Math.min(1, z * 5.2);
+          const starAlpha = p.alpha * clamp(depthFade, 0.08, 1);
+
+          const x = p.homeX + (projX - starSize / 2 - p.homeX) * scatter;
+          const y = p.homeY + (projY - starSize / 2 - p.homeY) * scatter;
+          const size = p.size + (starSize - p.size) * scatter;
+          const alpha = p.alpha + (starAlpha - p.alpha) * scatter;
+
+          if (alpha <= 0.01 || x + size < 0 || x > viewWidth || y + size < 0 || y > viewHeight) {
+            continue;
+          }
+
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(x, y, size, size);
+        }
+
+        ctx.globalAlpha = 1;
+      }
+
+      function tick(now) {
+        rafId = 0;
+        const dt = lastFrameTime ? Math.min(0.05, (now - lastFrameTime) / 1000) : 0.016;
+        lastFrameTime = now;
+
+        if (prefersReducedMotion) {
+          currentProgress = targetProgress;
+          drawFrame(currentProgress);
+          return;
+        }
+
+        const diff = targetProgress - currentProgress;
+        if (Math.abs(diff) < 0.0004) {
+          currentProgress = targetProgress;
+          drawFrame(currentProgress);
+          lastFrameTime = 0;
+          return;
+        }
+
+        // Frame-rate independent exponential damping for silky scroll response
+        currentProgress += diff * (1 - Math.exp(-10 * dt));
+        drawFrame(currentProgress);
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function requestTick() {
+        if (!rafId) {
+          rafId = requestAnimationFrame(tick);
+        }
+      }
+
+      function onScroll() {
+        targetProgress = getScrollProgress();
+        requestTick();
+      }
+
+      function onLayoutChange() {
+        buildParticles();
+        targetProgress = getScrollProgress();
+        currentProgress = targetProgress;
+        drawFrame(currentProgress);
+      }
+
+      let resizeRaf = 0;
+      function scheduleLayoutChange() {
+        if (resizeRaf) cancelAnimationFrame(resizeRaf);
+        resizeRaf = requestAnimationFrame(() => {
+          resizeRaf = 0;
+          onLayoutChange();
+        });
+      }
+
+      function watchDevicePixelRatio() {
+        if (dprQuery) dprQuery.removeEventListener('change', onDprChange);
+        dprQuery = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+        dprQuery.addEventListener('change', onDprChange);
+      }
+
+      function onDprChange() {
+        watchDevicePixelRatio();
+        scheduleLayoutChange();
+      }
+
+      function onMotionPreferenceChange(event) {
+        prefersReducedMotion = event.matches;
+        onLayoutChange();
+      }
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', scheduleLayoutChange, { passive: true });
+      watchDevicePixelRatio();
+
+      if (typeof motionQuery.addEventListener === 'function') {
+        motionQuery.addEventListener('change', onMotionPreferenceChange);
+      } else if (typeof motionQuery.addListener === 'function') {
+        motionQuery.addListener(onMotionPreferenceChange);
+      }
+
+      // Reflow particles if header or bottom copy height changes (e.g. font load, zoom, wrapping)
+      if (typeof ResizeObserver !== 'undefined') {
+        const observer = new ResizeObserver(scheduleLayoutChange);
+        if (headerEl) observer.observe(headerEl);
+        if (heroCopyEl) observer.observe(heroCopyEl);
+      }
+
+      buildProjectCards();
+      buildMoreProjectsGrid();
+      onLayoutChange();
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(scheduleLayoutChange);
+      }
+    })();
+  </script>
+</body>
+</html>
